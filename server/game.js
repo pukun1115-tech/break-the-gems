@@ -254,65 +254,88 @@ export class Game {
         const cosy = Math.cos(deg2rad(player.rot.y));
         const siny = Math.sin(deg2rad(player.rot.y));
 
-        let next_x = player.pos.x;
-        let next_z = player.pos.z;
+        let remaining_x = 0;
+        let remaining_z = 0;
 
         if (input.key["KeyW"] === 1) {
-            next_x += PLAYER_MOVE_SPEED * delta_time * siny;
-            next_z += PLAYER_MOVE_SPEED * delta_time * cosy;
+            remaining_x += PLAYER_MOVE_SPEED * delta_time * siny;
+            remaining_z += PLAYER_MOVE_SPEED * delta_time * cosy;
         }
         if (input.key["KeyS"] === 1) {
-            next_x += -PLAYER_MOVE_SPEED * delta_time * siny;
-            next_z += -PLAYER_MOVE_SPEED * delta_time * cosy;
+            remaining_x += -PLAYER_MOVE_SPEED * delta_time * siny;
+            remaining_z += -PLAYER_MOVE_SPEED * delta_time * cosy;
         }
         if (input.key["KeyA"] === 1) {
-            next_x += PLAYER_MOVE_SPEED * delta_time * cosy;
-            next_z += -PLAYER_MOVE_SPEED * delta_time * siny;
+            remaining_x += PLAYER_MOVE_SPEED * delta_time * cosy;
+            remaining_z += -PLAYER_MOVE_SPEED * delta_time * siny;
         }
         if (input.key["KeyD"] === 1) {
-            next_x += -PLAYER_MOVE_SPEED * delta_time * cosy;
-            next_z += PLAYER_MOVE_SPEED * delta_time * siny;
+            remaining_x += -PLAYER_MOVE_SPEED * delta_time * cosy;
+            remaining_z += PLAYER_MOVE_SPEED * delta_time * siny;
         }
 
-        const collision_x = check_player_chunk_collision(
-            Game.chunks,
-            {
-                x: next_x,
-                y: player.pos.y,
-                z: player.pos.z
-            },
-            player.crouch
-        );
+        remaining_x += state.velocity.x * delta_time;
+        remaining_z += state.velocity.z * delta_time;
 
-        if (collision_x === null) {
-            player.pos.x = next_x;
-        } else {
-            if (next_x > player.pos.x) {
-                player.pos.x = collision_x.min_x - PLAYER_HIT_X / 2 - COLLISION_EPSILON;
-            } else if (next_x < player.pos.x) {
-                player.pos.x = collision_x.max_x + PLAYER_HIT_X / 2 + COLLISION_EPSILON;
+        const sx = Math.sign(remaining_x);
+        const sz = Math.sign(remaining_z);
+
+        while (sx * remaining_x > 0) {
+            const step = sx * Math.min(Math.abs(remaining_x), 0.1);
+            remaining_x -= step;
+
+            const collision_x = check_player_chunk_collision(
+                Game.chunks,
+                {
+                    x: player.pos.x + step,
+                    y: player.pos.y,
+                    z: player.pos.z
+                },
+                player.crouch
+            );
+
+            if (collision_x === null) {
+                player.pos.x += step;
+            } else {
+                if (sx > 0) {
+                    player.pos.x = collision_x.min_x - PLAYER_HIT_X / 2 - COLLISION_EPSILON;
+                } else if (sx < 0) {
+                    player.pos.x = collision_x.max_x + PLAYER_HIT_X / 2 + COLLISION_EPSILON;
+                }
+                state.velocity.x = 0;
+                break;
             }
         }
 
-        const collision_z = check_player_chunk_collision(
-            Game.chunks,
-            {
-                x: player.pos.x,
-                y: player.pos.y,
-                z: next_z
-            },
-            player.crouch
-        );
+        while (sz * remaining_z > 0) {
+            const step = sz * Math.min(Math.abs(remaining_z), 0.1);
+            remaining_z -= step;
 
-        if (collision_z === null) {
-            player.pos.z = next_z;
-        } else {
-            if (next_z > player.pos.z) {
-                player.pos.z = collision_z.min_z - PLAYER_HIT_Z / 2 - COLLISION_EPSILON;
-            } else if (next_z < player.pos.z) {
-                player.pos.z = collision_z.max_z + PLAYER_HIT_Z / 2 + COLLISION_EPSILON;
+            const collision_z = check_player_chunk_collision(
+                Game.chunks,
+                {
+                    x: player.pos.x,
+                    y: player.pos.y,
+                    z: player.pos.z + step
+                },
+                player.crouch
+            );
+
+            if (collision_z === null) {
+                player.pos.z += step;
+            } else {
+                if (step > 0) {
+                    player.pos.z = collision_z.min_z - PLAYER_HIT_Z / 2 - COLLISION_EPSILON;
+                } else if (step < 0) {
+                    player.pos.z = collision_z.max_z + PLAYER_HIT_Z / 2 + COLLISION_EPSILON;
+                }
+                state.velocity.z = 0;
+                break;
             }
         }
+
+        state.velocity.x -= Math.sign(state.velocity.x) * Math.min(0.5, Math.abs(state.velocity.x));
+        state.velocity.z -= Math.sign(state.velocity.z) * Math.min(0.5, Math.abs(state.velocity.z));
     }
 
     /**
@@ -535,6 +558,7 @@ export class Game {
 
             if (time + RESPAWN_COOLDOWN <= Game.frame) {
                 Game.set_initial_player(id, player.team);
+                Game.set_initial_player_state(id);
                 Game.time_of_death.delete(id);
 
                 send_text_frame(socket, JSON.stringify({
@@ -645,20 +669,34 @@ export class Game {
         }
 
         for (const [id, p] of Game.players) {
-            const dx = p.pos.x - pos.x;
-            const dy = p.pos.y - pos.y;
-            const dz = p.pos.z - pos.z;
+            const dx = p.pos.x - wx;
+            const dy = (p.pos.y + 0.55) - wy;
+            const dz = p.pos.z - wz;
 
             const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (Math.abs(dist) <= BOMB_DISTANCE) {
                 if (dist === 0) {
-                    Game.add_player_hp(id, -100);
+                    Game.add_player_hp(id, -50);
                     continue;
                 }
 
                 const t = dist / BOMB_DISTANCE;
-                const damage = Math.floor(150 * (1 - t));
+                const damage = Math.floor(50 * (1 - t));
                 Game.add_player_hp(id, -damage);
+
+                const state = Game.players_states.get(id);
+                if (state === undefined) {
+                    continue;
+                }
+
+                const normalized_x = dx / dist;
+                const normalized_y = dy / dist;
+                const normalized_z = dz / dist;
+                const power = 32 * (1 - t);
+
+                state.velocity.x += normalized_x * power;
+                state.velocity.y += normalized_y * power;
+                state.velocity.z += normalized_z * power;
             }
         }
     }
