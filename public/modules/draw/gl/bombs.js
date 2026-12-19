@@ -34,8 +34,6 @@ export function draw_bombs(
     const {
         cube_ibo,
         cube_position_vbo,
-        cube_stage_vbo_4,
-        cube_stage_vbo_8,
         bomb_texture_coord_vbo
     } = webgl_buffer_objects;
 
@@ -47,13 +45,11 @@ export function draw_bombs(
         "position": cube_position_vbo,
         "texture_coord": bomb_texture_coord_vbo
     }, attribute_locations, attribute_strides);
+    gl.disableVertexAttribArray(attribute_locations["whiteness"]);
+    gl.vertexAttrib1f(attribute_locations["whiteness"], 0.0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);
 
     for (const b of bombs) {
-        set_attribute(gl, {
-            "stage": cube_stage_vbo_8
-        }, attribute_locations, attribute_strides);
-
         Mat4.identity(m_matrix);
         Mat4.translate(m_matrix, m_matrix, b.pos.x + 0.5, b.pos.y + 0.5, b.pos.z + 0.5);
 

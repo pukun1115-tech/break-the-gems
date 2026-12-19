@@ -104,8 +104,6 @@ gl.uniform1i(uniform_locations["texture"], 0);
 
 const cube_ibo = create_ibo(gl, cube_mesh_index);
 const cube_position_vbo = create_vbo(gl, cube_mesh_position);
-const cube_stage_vbo_4 = create_vbo(gl, new Float32Array(24).fill(4.0));
-const cube_stage_vbo_8 = create_vbo(gl, new Float32Array(24).fill(8.0));
 
 const player_head_texture_coord_vbo = create_vbo(gl, player_head_texture_coord);
 
@@ -222,7 +220,6 @@ export function gl_draw(
         {
             cube_ibo,
             cube_position_vbo,
-            cube_stage_vbo_8,
             player_head_texture_coord_vbo,
             player_body_texture_coord_red_vbo,
             player_body_texture_coord_blue_vbo,
@@ -247,8 +244,6 @@ export function gl_draw(
         {
             cube_ibo,
             cube_position_vbo,
-            cube_stage_vbo_4,
-            cube_stage_vbo_8,
             bomb_texture_coord_vbo
         },
         v_matrix,

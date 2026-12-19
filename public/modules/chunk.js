@@ -45,7 +45,7 @@ export class Chunk {
         this.ibo = null;
         this.position_vbo = null;
         this.texture_coord_vbo = null;
-        this.stage_vbo = null;
+        this.whiteness_vbo = null;
     }
 
     /**
@@ -68,6 +68,9 @@ export class Chunk {
         if (this.texture_coord_vbo !== null) {
             gl.deleteBuffer(this.texture_coord_vbo);
         }
+        if (this.whiteness_vbo !== null) {
+            gl.deleteBuffer(this.whiteness_vbo);
+        }
     }
 
     /**
@@ -83,8 +86,8 @@ export class Chunk {
         let pos = [];
         let idx = [];
         let tex_coord = [];
-        let col = [];
         let st = [];
+        let whiteness = [];
 
 
         for (let x = 0; x < CHUNK_SIZE_X; x++) {
@@ -111,15 +114,8 @@ export class Chunk {
 
                         tex_coord.push(...BLOCK_TEXTURECOORD[this.map[x][y][z].type]["front"]);
 
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
+                        const w = (8.0 - stage) / 8;
+                        whiteness.push(w, w, w, w);
                     }
 
                     if (this.isAir(x, y, z - 1)) {
@@ -135,15 +131,8 @@ export class Chunk {
 
                         tex_coord.push(...BLOCK_TEXTURECOORD[this.map[x][y][z].type]["back"]);
 
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
+                        const w = (8.0 - stage) / 8;
+                        whiteness.push(w, w, w, w);
                     }
 
                     if (this.isAir(x + 1, y, z)) {
@@ -159,15 +148,8 @@ export class Chunk {
 
                         tex_coord.push(...BLOCK_TEXTURECOORD[this.map[x][y][z].type]["right"]);
 
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
+                        const w = (8.0 - stage) / 8;
+                        whiteness.push(w, w, w, w);
                     }
 
                     if (this.isAir(x - 1, y, z)) {
@@ -183,15 +165,8 @@ export class Chunk {
 
                         tex_coord.push(...BLOCK_TEXTURECOORD[this.map[x][y][z].type]["left"]);
 
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
+                        const w = (8.0 - stage) / 8;
+                        whiteness.push(w, w, w, w);
                     }
 
                     if (this.isAir(x, y + 1, z)) {
@@ -207,15 +182,8 @@ export class Chunk {
 
                         tex_coord.push(...BLOCK_TEXTURECOORD[this.map[x][y][z].type]["top"]);
 
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
+                        const w = (8.0 - stage) / 8;
+                        whiteness.push(w, w, w, w);
                     }
 
                     if (this.isAir(x, y - 1, z)) {
@@ -231,15 +199,8 @@ export class Chunk {
 
                         tex_coord.push(...BLOCK_TEXTURECOORD[this.map[x][y][z].type]["bottom"]);
 
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-                        col.push(1, 1, 1, 1);
-
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
-                        st.push(stage);
+                        const w = (8.0 - stage) / 8;
+                        whiteness.push(w, w, w, w);
                     }
                 }
             }
@@ -252,11 +213,11 @@ export class Chunk {
 
         this.position_vbo = create_vbo(gl, pos);
         this.texture_coord_vbo = create_vbo(gl, tex_coord);
-        this.stage_vbo = create_vbo(gl, st);
+        this.whiteness_vbo = create_vbo(gl, whiteness);
         if (
             this.position_vbo === null ||
             this.texture_coord_vbo === null ||
-            this.stage_vbo === null
+            this.whiteness_vbo === null
         ) {
             throw new Error("create_vbo");
         }

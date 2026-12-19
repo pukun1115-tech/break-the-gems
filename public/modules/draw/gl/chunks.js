@@ -34,12 +34,12 @@ export function draw_chunks(
     Mat4.multiply(mvp_matrix, p_matrix, v_matrix);
     Mat4.multiply(mvp_matrix, mvp_matrix, m_matrix);
     gl.uniformMatrix4fv(uniform_locations["mvp_matrix"], false, mvp_matrix);
-    
+
     for (const c of chunks.values()) {
         set_attribute(gl, {
             "position": c.position_vbo,
             "texture_coord": c.texture_coord_vbo,
-            "stage": c.stage_vbo
+            "whiteness": c.whiteness_vbo
         }, attribute_locations, attribute_strides);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.ibo);
 

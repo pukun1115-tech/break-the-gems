@@ -1,16 +1,16 @@
 export const vertex_shader_source = `
     attribute vec3 position;
     attribute vec2 texture_coord;
-    attribute float stage;
+    attribute float whiteness;
 
     uniform mat4 mvp_matrix;
 
     varying vec2 v_texture_coord;
-    varying float v_stage;
+    varying float v_whiteness;
 
     void main(void) {
         v_texture_coord = texture_coord;
-        v_stage = stage;
+        v_whiteness = whiteness;
         gl_Position = mvp_matrix * vec4(position, 1.0);
     }
 `;
@@ -21,11 +21,11 @@ export const fragment_shader_source = `
     uniform sampler2D texture;
 
     varying vec2 v_texture_coord;
-    varying float v_stage;
+    varying float v_whiteness;
 
     void main(void) {
         vec4 tex_color = texture2D(texture, v_texture_coord);
-        float whiteness = clamp((8.0 - v_stage) / 8.0, 0.0, 1.0);
+        float whiteness = clamp(v_whiteness, 0.0, 1.0);
         gl_FragColor = vec4(
             mix(tex_color.rgb, vec3(1.0), whiteness),
             tex_color.a
@@ -42,7 +42,7 @@ export function get_attribute_locations(gl, prg) {
     return {
         "position": gl.getAttribLocation(prg, "position"),
         "texture_coord": gl.getAttribLocation(prg, "texture_coord"),
-        "stage": gl.getAttribLocation(prg, "stage")
+        "whiteness": gl.getAttribLocation(prg, "whiteness")
     };
 }
 
@@ -53,7 +53,7 @@ export function get_attribute_strides() {
     return {
         "position": 3,
         "texture_coord": 2,
-        "stage": 1,
+        "whiteness": 1
     };
 }
 
