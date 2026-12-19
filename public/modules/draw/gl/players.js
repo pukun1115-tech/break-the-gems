@@ -145,6 +145,8 @@ export function draw_players(
     }, attribute_locations, attribute_strides);
     gl.disableVertexAttribArray(attribute_locations["whiteness"]);
     gl.vertexAttrib1f(attribute_locations["whiteness"], 0.0);
+    gl.disableVertexAttribArray(attribute_locations["shade"]);
+    gl.vertexAttrib1f(attribute_locations["shade"], 1.0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);
 
     for (const p of players) {

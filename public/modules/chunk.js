@@ -46,6 +46,7 @@ export class Chunk {
         this.position_vbo = null;
         this.texture_coord_vbo = null;
         this.whiteness_vbo = null;
+        this.shade_vbo = null;
     }
 
     /**
@@ -75,6 +76,10 @@ export class Chunk {
             gl.deleteBuffer(this.whiteness_vbo);
             this.whiteness_vbo = null;
         }
+        if (this.shade_vbo !== null) {
+            gl.deleteBuffer(this.shade_vbo);
+            this.shade_vbo = null;
+        }
     }
 
     /**
@@ -90,8 +95,8 @@ export class Chunk {
         let pos = [];
         let idx = [];
         let tex_coord = [];
-        let st = [];
         let whiteness = [];
+        let shade = [];
 
 
         for (let x = 0; x < CHUNK_SIZE_X; x++) {
@@ -120,6 +125,8 @@ export class Chunk {
 
                         const w = (8.0 - stage) / 8;
                         whiteness.push(w, w, w, w);
+
+                        shade.push(0.9, 0.9, 0.9, 0.9);
                     }
 
                     if (this.isAir(x, y, z - 1)) {
@@ -137,6 +144,8 @@ export class Chunk {
 
                         const w = (8.0 - stage) / 8;
                         whiteness.push(w, w, w, w);
+
+                        shade.push(0.5, 0.5, 0.5, 0.5);
                     }
 
                     if (this.isAir(x + 1, y, z)) {
@@ -154,6 +163,8 @@ export class Chunk {
 
                         const w = (8.0 - stage) / 8;
                         whiteness.push(w, w, w, w);
+
+                        shade.push(0.8, 0.8, 0.8, 0.8);
                     }
 
                     if (this.isAir(x - 1, y, z)) {
@@ -171,6 +182,8 @@ export class Chunk {
 
                         const w = (8.0 - stage) / 8;
                         whiteness.push(w, w, w, w);
+
+                        shade.push(0.6, 0.6, 0.6, 0.6);
                     }
 
                     if (this.isAir(x, y + 1, z)) {
@@ -188,6 +201,8 @@ export class Chunk {
 
                         const w = (8.0 - stage) / 8;
                         whiteness.push(w, w, w, w);
+
+                        shade.push(0.9, 0.9, 0.9, 0.9);
                     }
 
                     if (this.isAir(x, y - 1, z)) {
@@ -205,6 +220,8 @@ export class Chunk {
 
                         const w = (8.0 - stage) / 8;
                         whiteness.push(w, w, w, w);
+
+                        shade.push(0.4, 0.4, 0.4, 0.4);
                     }
                 }
             }
@@ -218,10 +235,12 @@ export class Chunk {
         this.position_vbo = create_vbo(gl, pos);
         this.texture_coord_vbo = create_vbo(gl, tex_coord);
         this.whiteness_vbo = create_vbo(gl, whiteness);
+        this.shade_vbo = create_vbo(gl, shade);
         if (
             this.position_vbo === null ||
             this.texture_coord_vbo === null ||
-            this.whiteness_vbo === null
+            this.whiteness_vbo === null ||
+            this.shade_vbo === null
         ) {
             throw new Error("create_vbo");
         }

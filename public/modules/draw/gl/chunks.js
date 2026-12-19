@@ -39,7 +39,8 @@ export function draw_chunks(
         set_attribute(gl, {
             "position": c.position_vbo,
             "texture_coord": c.texture_coord_vbo,
-            "whiteness": c.whiteness_vbo
+            "whiteness": c.whiteness_vbo,
+            "shade": c.shade_vbo
         }, attribute_locations, attribute_strides);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.ibo);
 
