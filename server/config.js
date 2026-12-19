@@ -50,7 +50,7 @@ export const MAX_BUFFER_SIZE = 1024 * 1024;
 //Game
 export const MAX_PLAYERS = 6;
 export const SERVER_FPS = 20;
-export const MATCH_TIME = 600;
+export const MATCH_TIME = 120;
 export const MATCH_WAITING_TIME = 15;
 
 export const CHUNK_SIZE_X = 16;
@@ -75,7 +75,7 @@ export const BREAK_GEM_COOLDOWN = (8 / 8) * SERVER_FPS;
 export const PLACE_COOLDOWN = 0.25 * SERVER_FPS;
 export const ATTACK_COOLDOWN = 0.1 * SERVER_FPS;
 export const SUPER_BREAK_COOLDOWN = 5 * SERVER_FPS;
-export const RESPAWN_COOLDOWN = 8 * SERVER_FPS;
-export const BOMB_COOLDOWN = 1 * SERVER_FPS;
+export const RESPAWN_COOLDOWN = 2 * SERVER_FPS;
+export const BOMB_COOLDOWN = 0.25 * SERVER_FPS;
 
 export const BOMB_DISTANCE = 4;
