@@ -61,15 +61,19 @@ export class Chunk {
     delete_buffer(gl) {
         if (this.ibo !== null) {
             gl.deleteBuffer(this.ibo);
+            this.ibo = null;
         }
         if (this.position_vbo !== null) {
             gl.deleteBuffer(this.position_vbo);
+            this.position_vbo = null;
         }
         if (this.texture_coord_vbo !== null) {
             gl.deleteBuffer(this.texture_coord_vbo);
+            this.texture_coord_vbo = null;
         }
         if (this.whiteness_vbo !== null) {
             gl.deleteBuffer(this.whiteness_vbo);
+            this.whiteness_vbo = null;
         }
     }
 

@@ -789,6 +789,9 @@ export class Game {
                 //clear bombs
                 Game.bombs.clear();
 
+                //clear the dead
+                Game.time_of_death.clear();
+
                 //start match
                 Game.is_match_finished = false;
                 Game.remaining_time = MATCH_TIME;
