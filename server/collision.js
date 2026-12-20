@@ -207,7 +207,7 @@ export function check_bomb_chunk_collision(chunks, pos) {
                 const local_max_z = Math.min(CHUNK_SIZE_Z, Math.ceil(bomb_max_z - c.z));
                 const local_min_z = Math.max(0, Math.floor(bomb_min_z - c.z));
                 for (let z = local_min_z; z < local_max_z; z++) {
-                    if (c.map[x][y][z].type === 0) {
+                    if (c.map[x][y][z].type === 0 || c.map[x][y][z].type === 7) {
                         continue;
                     }
 
