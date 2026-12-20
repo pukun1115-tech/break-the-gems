@@ -4,7 +4,7 @@ import { set_attribute } from "./gl_functions.js";
 import { Mat4 } from "./matrix.js";
 import { cube_mesh_index_count } from "./cube_mesh.js";
 
-/** @import { Vec3 } from "../../types.js" */
+/** @import { Vec3, Bomb } from "../../types.js" */
 
 const m_matrix = Mat4.identity(Mat4.create());
 const mvp_matrix = Mat4.identity(Mat4.create());
@@ -18,7 +18,7 @@ const mvp_matrix = Mat4.identity(Mat4.create());
  * @param {Record<string, WebGLBuffer>} webgl_buffer_objects
  * @param {Float32Array} v_matrix
  * @param {Float32Array} p_matrix
- * @param {Array<{ pos: Vec3 }>} bombs
+ * @param {Array<Bomb>} bombs
  */
 export function draw_bombs(
     gl,
@@ -46,12 +46,16 @@ export function draw_bombs(
         "texture_coord": bomb_texture_coord_vbo
     }, attribute_locations, attribute_strides);
     gl.disableVertexAttribArray(attribute_locations["whiteness"]);
-    gl.vertexAttrib1f(attribute_locations["whiteness"], 0.0);
     gl.disableVertexAttribArray(attribute_locations["shade"]);
     gl.vertexAttrib1f(attribute_locations["shade"], 1.0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cube_ibo);
 
     for (const b of bombs) {
+        if (b.frame % 20 > 10) {
+            gl.vertexAttrib1f(attribute_locations["whiteness"], 0.2);
+        } else {
+            gl.vertexAttrib1f(attribute_locations["whiteness"], 0.6);
+        }
         Mat4.identity(m_matrix);
         Mat4.translate(m_matrix, m_matrix, b.pos.x + 0.5, b.pos.y + 0.5, b.pos.z + 0.5);
 

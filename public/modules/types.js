@@ -32,6 +32,7 @@
 /**
  * @typedef {Object} Bomb
  * @property {number} id
+ * @property {number} frame
  * @property {Vec3} pos
  */
 

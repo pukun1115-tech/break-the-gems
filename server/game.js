@@ -459,7 +459,7 @@ export class Game {
                     const wx = cx * CHUNK_SIZE_X + target.pos.x;
                     const wz = cz * CHUNK_SIZE_Z + target.pos.z;
 
-                    const b = new Bomb({ x: wx, y: target.pos.y, z: wz }, Game.frame, 2 * SERVER_FPS);
+                    const b = new Bomb({ x: wx, y: target.pos.y, z: wz }, Game.frame, 3 * SERVER_FPS);
                     Game.bombs.add(b);
                 } else {
                     const result = break_block(target.chunk_key, target.pos, Game.chunks, 1);
@@ -884,11 +884,7 @@ export class Game {
 
         //send players
         const s_players = structuredClone(Game.players);
-        for (const id of s_players.keys()) {
-            const p = s_players.get(id);
-            if (p === undefined) {
-                continue;
-            }
+        for (const p of s_players.values()) {
             p.pos.x = Math.floor(p.pos.x * 100) / 100;
             p.pos.y = Math.floor(p.pos.y * 100) / 100;
             p.pos.z = Math.floor(p.pos.z * 100) / 100;
@@ -902,7 +898,11 @@ export class Game {
         //send bombs
         const s_bombs = [];
         for (const b of Game.bombs) {
-            s_bombs.push({ id: b.id, pos: b.pos });
+            s_bombs.push({
+                id: b.id,
+                frame: Game.frame - b.placed_frame,
+                pos: b.pos
+            });
         }
 
         Game.broadcast(JSON.stringify({

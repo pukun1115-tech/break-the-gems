@@ -72,12 +72,6 @@ socket.addEventListener("message", (event) => {
         return;
     }
 
-    if (data.type === null || data.type === undefined) {
-        console.log("invalid message: missing type");
-        console.log(`message: ${event.data}`);
-        return;
-    }
-
     switch (data.type) {
         case "init": {
             id = data.id;
@@ -259,6 +253,11 @@ socket.addEventListener("message", (event) => {
         case "respawn": {
             dead = false;
             break;
+        }
+
+        default: {
+            console.log("invalid message: missing type");
+            console.log(`message: ${event.data}`);
         }
     }
 });

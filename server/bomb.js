@@ -28,7 +28,7 @@ export class Bomb {
             y: 4,
             z: ((Math.random() * 2) - 1) * 0.5
         };
-        this.placed_time = frame;
+        this.placed_frame = frame;
         this.fuse_time = fuse_time;
         this.is_exploding = false;
     }
@@ -39,7 +39,7 @@ export class Bomb {
      * @param {Map<string, Chunk>} chunks
      */
     update(frame, delta_time, chunks) {
-        if (frame >= this.placed_time + this.fuse_time) {
+        if (frame >= this.placed_frame + this.fuse_time) {
             this.is_exploding = true;
         } else {
             let remaining_x = this.velocity.x * delta_time;

@@ -42,7 +42,7 @@ import { draw_chunks } from "./chunks.js";
 import { draw_players } from "./players.js";
 import { draw_bombs } from "./bombs.js";
 
-/** @import { Vec3, ID } from "../../types.js" */
+/** @import { Vec3, ID, Bomb } from "../../types.js" */
 /** @import { Chunk } from "../../chunk.js" */
 
 export const gl_canvas = /** @type {HTMLCanvasElement} */(document.getElementById("gl_canvas"));
@@ -158,7 +158,7 @@ const p_matrix = Mat4.identity(Mat4.create());
  * @param {Array<{ id: ID, pos: Vec3, rot: Vec3, team: "red" | "blue", dead: boolean, crouch: boolean}>} players
  * @param {ID} id
  * @param {Map<id, { walking: number | -1, hit: number | -1}>} animation_time
- * @param {Array<{ pos: Vec3 }>} bombs
+ * @param {Array<Bomb>} bombs
  */
 export function gl_draw(
     pos,
