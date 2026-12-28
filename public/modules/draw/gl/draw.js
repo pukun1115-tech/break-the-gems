@@ -94,11 +94,10 @@ const attribute_strides = get_attribute_strides();
 /** @type {Record<string, WebGLUniformLocation | null>} */
 const uniform_locations = get_uniform_locations(gl, program);
 
-const block_texture = /** @type {WebGLTexture} */ (await create_texture(gl, "../images/block_texture.png"));
-const player_texture = /** @type {WebGLTexture} */ (await create_texture(gl, "../images/player_texture.png"));
-if (block_texture === null || player_texture === null) {
-    throw new Error("cannot create texture");
-}
+const [block_texture, player_texture] = await Promise.all([
+    create_texture(gl, "../images/block_texture.png"),
+    create_texture(gl, "../images/player_texture.png")
+]);
 gl.activeTexture(gl.TEXTURE0);
 gl.uniform1i(uniform_locations["texture"], 0);
 
