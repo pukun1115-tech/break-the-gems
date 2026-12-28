@@ -91,7 +91,7 @@ const attribute_locations = get_attribute_locations(gl, program);
 /** @type {Record<string, number>} */
 const attribute_strides = get_attribute_strides();
 
-/** @type {Record<string, number>} */
+/** @type {Record<string, WebGLUniformLocation | null>} */
 const uniform_locations = get_uniform_locations(gl, program);
 
 const block_texture = /** @type {WebGLTexture} */ (await create_texture(gl, "../images/block_texture.png"));
