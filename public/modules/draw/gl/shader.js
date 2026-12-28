@@ -66,7 +66,7 @@ export function get_attribute_strides() {
 /**
  * @param {WebGLRenderingContext} gl
  * @param {WebGLProgram} prg
- * @returns {Record<string, number>}
+ * @returns {Record<string, WebGLUniformLocation | null>}
  */
 export function get_uniform_locations(gl, prg) {
     return {
